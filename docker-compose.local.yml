@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # MongoDB for application data
+  mongodb:
+    image: mongo:7.0
+    container_name: tradesphere-mongodb
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: mongodb_dev_password
+      MONGO_INITDB_DATABASE: tradesphere_dev
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - tradesphere-local
+    healthcheck:
+      test: echo 'db.adminCommand("ping")' | mongosh -u admin -p mongodb_dev_password
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      --auth
+      --wiredTigerCacheSizeGB 1
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: tradesphere-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - tradesphere-local
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+
+  # Redis Commander for Redis management UI (optional)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: tradesphere-redis-commander
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - '8081:8081'
+    networks:
+      - tradesphere-local
+    depends_on:
+      - redis
+
+  # Mongo Express for MongoDB management UI (optional)
+  mongo-express:
+    image: mongo-express:latest
+    container_name: tradesphere-mongo-express
+    ports:
+      - '8082:8081'
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: mongodb_dev_password
+      ME_CONFIG_MONGODB_URL: mongodb://admin:mongodb_dev_password@mongodb:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    networks:
+      - tradesphere-local
+    depends_on:
+      - mongodb
+
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  tradesphere-local:
+    driver: bridge

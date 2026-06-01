@@ -1,0 +1,20 @@
+export { TradingModule } from './client';
+export type {
+  Order,
+  CreateOrderRequest,
+  CreateOrderResponse,
+  UpdateOrderRequest,
+  CancelOrderRequest,
+  Execution,
+  Position,
+  GetOrdersRequest,
+  GetOrdersResponse,
+  GetExecutionsRequest,
+  GetExecutionsResponse,
+  GetPositionsRequest,
+  GetPositionsResponse,
+  OrderType,
+  OrderSide,
+  OrderStatus,
+  ExecutionStatus,
+} from './types';

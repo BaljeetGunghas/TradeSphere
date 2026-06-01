@@ -1,0 +1,37 @@
+Project: TradeSphere
+
+Stack:
+- Next.js 15
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- Node.js
+- Express
+- MongoDB
+- Redis
+- BullMQ
+- Socket.IO
+
+Completed Modules:
+- Auth
+- RBAC
+- User
+- Provider
+- Client
+- Subscription
+- Trading
+- Portfolio
+- Analytics
+- Competition
+- LMS
+- AI
+
+Rules:
+- No MD files
+- No placeholders
+- No duplicate code
+- Reuse existing DTOs
+- Reuse repositories
+- Reuse services
+- Strict TypeScript
+- Production-ready only
